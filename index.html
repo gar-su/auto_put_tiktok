@@ -89,6 +89,8 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .modal-close:hover{color:#333}
 .modal-title{font-size:20px;font-weight:500;color:#333;margin-bottom:32px}
 .form-group-title{font-size:18px;font-weight:500;color:#333;margin:32px 0 24px;padding-left:8px;border-left:4px solid var(--primary)}
+.form-sub-title{font-size:15px;font-weight:500;color:#333;margin:0 0 16px;padding-left:8px;border-left:3px solid var(--primary)}
+#topupFieldsWrapper{margin:0 0 20px;padding:14px 16px 4px;border:1px solid #ebeef5;border-radius:4px;background:#fafbfc}
 
 /* 表单项 */
 .form-item{margin-bottom:20px;display:flex;align-items:flex-start}
@@ -221,6 +223,25 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .adstruct-structure-table td.center{text-align:center}
 .adstruct-structure-table td.reason{color:var(--text-secondary)}
 .adstruct-structure-table tbody tr:hover{background:#f5f7fa}
+.material-drama-table{table-layout:fixed}
+.drama-name-link{color:var(--primary);cursor:pointer}
+.drama-name-link:hover{text-decoration:underline}
+.material-detail-dialog{background:var(--white);border-radius:8px;width:1040px;max-width:96%;max-height:88vh;overflow:auto;padding:20px 24px}
+.material-detail-header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:12px;border-bottom:1px solid #ebeef5;margin-bottom:10px}
+.material-detail-header .name{font-size:20px;font-weight:600;color:#333}
+.material-detail-header .meta{font-size:13px;color:var(--text-secondary);margin-left:12px}
+.material-detail-stats{font-size:13px;color:var(--text-secondary);text-align:right;margin-bottom:10px}
+.material-detail-stats b{color:var(--text)}
+.material-detail-table{width:100%;border-collapse:collapse;font-size:13px}
+.material-detail-table th{padding:8px 12px;border-bottom:1px solid #ebeef5;background:#f5f7fa;color:var(--text-secondary);font-weight:500;text-align:left;white-space:nowrap}
+.material-detail-table td{padding:8px 12px;border-bottom:1px solid #ebeef5;color:var(--text);white-space:nowrap}
+.material-detail-table tbody tr:hover{background:#f5f7fa}
+.detail-sort{cursor:pointer;user-select:none}
+.detail-sort .arrow{margin-left:4px;color:#c0c4cc;font-size:11px}
+.detail-sort.active .arrow{color:var(--primary)}
+.src-tag{display:inline-block;padding:1px 7px;border-radius:3px;font-size:12px}
+.src-tag.filter{background:#ecf5ff;color:#409eff}
+.src-tag.topup{background:#fdf6ec;color:#e6a23c}
 
 /* 素材标签 */
 .material-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;background:#ecf5ff;border:1px solid #b3d8ff;border-radius:3px;font-size:12px;color:var(--primary)}
@@ -795,7 +816,33 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
       </div>
       <div class="form-item">
         <label>广告数</label>
-        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="adCount" min="1" placeholder="请输入"><span class="tip-text">不填写默认30</span></div></div>
+        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="adCount" min="1" value="6" placeholder="默认6"><span class="tip-text">每个广告组的广告数（广告组:广告 = 1:N），默认6</span></div></div>
+      </div>
+
+      <div id="topupFieldsWrapper">
+      <div class="form-sub-title">素材补齐</div>
+      <div class="form-item">
+        <label>补齐方式</label>
+        <div class="form-control"><div class="btn-group" id="materialTopupModeBtns">
+          <button type="button" class="btn-option active" data-mode="relax">放宽筛选条件</button>
+          <button type="button" class="btn-option active" data-mode="repeat">组内重复</button>
+        </div>
+        <span class="tip-text" style="display:block;margin-top:4px">广告组素材数不足广告数时触发；都不勾选则不补齐</span>
+        <span class="tip-text" id="topupRelaxDisabledTip" style="display:none;margin-top:4px">主筛选为不限，无条件下可放宽，仅支持组内重复</span></div>
+      </div>
+      <div id="topupRelaxFields">
+      <div class="form-item">
+        <label>波动范围</label>
+        <div class="form-control">
+          <div class="input-group"><input type="number" class="input-text" id="topupRelaxPct" min="1" max="100" step="1" value="20" style="width:110px"><span class="tip-text">%</span></div>
+          <span class="tip-text" style="display:block;margin-left:0;line-height:18px">按主筛选条件统一放宽：≥/＞ 下调、≤/＜ 上调、=/介于 向两侧扩展；指标、业务类型、媒体、素材投放时间、排序均沿用主筛选</span>
+        </div>
+      </div>
+      </div>
+      <div class="form-item" id="topupRepeatCapItem">
+        <label>组内重复上限</label>
+        <div class="form-control"><div class="input-group"><input type="number" class="input-text" id="topupRepeatCap" min="1" max="6" step="1" value="2" style="width:110px"><span class="tip-text">同一素材在单个广告组内最多出现次数；每重复一次计1次投放</span></div></div>
+      </div>
       </div>
 
       <div id="specifyModeFields" style="display:none">
@@ -1537,6 +1584,15 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
   </div>
 </div>
 
+<!-- ============ 素材明细弹窗 ============ -->
+<div class="modal-overlay" id="materialDetailOverlay" style="display:none">
+  <div class="material-detail-dialog">
+    <div class="material-detail-header" id="materialDetailHeader"></div>
+    <div class="material-detail-stats" id="materialDetailStats"></div>
+    <div id="materialDetailBody"></div>
+  </div>
+</div>
+
 <script>
 // ==================== Tab 切换 ====================
 const breadcrumbPage = document.getElementById('breadcrumbPage');
@@ -1598,7 +1654,7 @@ function openTaskModal(editData){
   currentEditingTaskId = editData && editData.id ? editData.id : null;
   if(editData){document.getElementById('taskName').value=editData.name||'';document.getElementById('taskNameCount').textContent=(editData.name||'').length+' / 50'}
   syncMaterialRepeatLimits();
-  checkMaterialFilterVisible();checkMaterialConditionRequired();toggleMaterialModeUI();
+  checkMaterialFilterVisible();checkMaterialConditionRequired();toggleMaterialModeUI();syncTopupAvailability();
 }
 function closeTaskModal(){document.getElementById('taskModalOverlay').style.display='none';resetTaskForm()}
 function openBatchLinkModal(){document.getElementById('batchLinkModal').style.display='flex';document.getElementById('batchLinkInput').value=''}
@@ -1623,6 +1679,8 @@ function resetTaskForm(){
   tagSelection.include.clear();tagSelection.exclude.clear();
   activeTagL1.include=null;activeTagL1.exclude=null;
   renderTagChips('include');renderTagChips('exclude');closeTagPanels();
+  document.querySelectorAll('#materialTopupModeBtns .btn-option').forEach(b=>b.classList.add('active'));
+  syncTopupAvailability();
   confirmedMaterials=[];materialSelected={};
   if(materialMode==='specify'){document.querySelectorAll('#materialModeBtns .btn-option').forEach(b=>b.classList.remove('active'));document.querySelector('#materialModeBtns .btn-option[data-mode="filter"]').classList.add('active');materialMode='filter';toggleMaterialModeUI();}
   reloadCallbackTemplate();
@@ -2176,7 +2234,7 @@ function checkMaterialConditionRequired(){
   const btn=document.getElementById('btnPreview');
   if(btn){btn.disabled=!(!needCheck||hasRows);btn.style.opacity=(!needCheck||hasRows)?'1':'0.5';btn.style.cursor=(!needCheck||hasRows)?'pointer':'not-allowed'}
 }
-document.querySelectorAll('#materialFilterType .btn-option').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll('#materialFilterType .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');checkMaterialFilterVisible();checkMaterialConditionRequired();resetMaterialPreview()})});
+document.querySelectorAll('#materialFilterType .btn-option').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll('#materialFilterType .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');checkMaterialFilterVisible();syncTopupAvailability();checkMaterialConditionRequired();resetMaterialPreview()})});
 function bindBtnGroup(sel){
   document.querySelectorAll(sel+' .btn-option').forEach(btn=>{btn.addEventListener('click',function(){document.querySelectorAll(sel+' .btn-option').forEach(b=>b.classList.remove('active'));this.classList.add('active');
     if(sel==='#materialCountType')document.getElementById('materialCountInput').style.display=this.dataset.type==='custom'?'flex':'none';
@@ -2207,6 +2265,7 @@ document.querySelectorAll('#materialModeBtns .btn-option').forEach(btn=>{btn.add
 function toggleMaterialModeUI(){
   const isFilter=materialMode==='filter';
   document.getElementById('filterModeFields').style.display=isFilter?'':'none';
+  document.getElementById('topupFieldsWrapper').style.display=isFilter?'':'none';
   document.getElementById('specifyModeFields').style.display=isFilter?'none':'';
   document.querySelector('.mode-hint-filter').style.display=isFilter?'':'none';
   document.querySelector('.mode-hint-specify').style.display=isFilter?'none':'';
@@ -2638,6 +2697,59 @@ document.querySelectorAll('#materialConditionGroup .condition-row').forEach(row=
 document.querySelectorAll('#materialConditionGroup .condition-delete').forEach(btn=>{btn.addEventListener('click',()=>{btn.parentElement.remove();resetMaterialPreview();checkMaterialConditionRequired()})});
 checkMaterialFilterVisible();checkMaterialConditionRequired();
 
+// ==================== 素材补齐 ====================
+function topupRelaxBtn(){return document.querySelector('#materialTopupModeBtns .btn-option[data-mode="relax"]')}
+function topupModes(){
+  const modes={relax:false,repeat:false};
+  document.querySelectorAll('#materialTopupModeBtns .btn-option').forEach(b=>{modes[b.dataset.mode]=b.classList.contains('active')});
+  return modes;
+}
+function toggleTopupFields(){
+  const modes=topupModes();
+  document.getElementById('topupRelaxFields').style.display=modes.relax?'':'none';
+  document.getElementById('topupRepeatCapItem').style.display=modes.repeat?'flex':'none';
+  resetMaterialPreview();
+}
+function syncTopupAvailability(){
+  const isCustom=document.querySelector('#materialFilterType .btn-option.active').dataset.type==='custom',btn=topupRelaxBtn();
+  document.getElementById('topupRelaxDisabledTip').style.display=isCustom?'none':'block';
+  if(!isCustom){
+    if(btn.classList.contains('active')){btn.dataset.wasActive='1';btn.classList.remove('active')}
+    btn.disabled=true;btn.style.opacity='0.5';btn.style.cursor='not-allowed';
+  }else{
+    btn.disabled=false;btn.style.opacity='';btn.style.cursor='';
+    if(btn.dataset.wasActive==='1'){btn.classList.add('active');delete btn.dataset.wasActive}
+  }
+  toggleTopupFields();
+}
+function roundRelax(v){return Math.round(v*100)/100}
+function relaxCondition(metric,op,v1,v2,pct){
+  const p=pct/100,num=v=>{if(v===''||v===undefined||v===null)return null;const n=Number(v);return isNaN(n)?null:n};
+  if(op==='between'){
+    const min=num(v1),max=num(v2);
+    if(min===null&&max===null)return null;
+    return {metric,operator:'between',min:min===null?undefined:roundRelax(min*(1-p)),max:max===null?undefined:roundRelax(max*(1+p))};
+  }
+  const v=num(v1);if(v===null)return null;
+  if(op==='=')return {metric,operator:'between',min:roundRelax(v*(1-p)),max:roundRelax(v*(1+p))};
+  if(op==='>='||op==='>')return {metric,operator:op,value:roundRelax(v*(1-p))};
+  if(op==='<='||op==='<')return {metric,operator:op,value:roundRelax(v*(1+p))};
+  return null;
+}
+function buildRelaxedConditions(pct){
+  const p=Number(pct);if(isNaN(p)||p<=0)return [];
+  return Array.from(document.querySelectorAll('#materialConditionGroup .condition-row')).map(r=>{
+    const metric=r.querySelector('.material-condition-metric').value,op=r.querySelector('.material-condition-operator').value,[v1,v2]=conditionRowValue(r);
+    return relaxCondition(metric,op,v1,v2,p);
+  }).filter(Boolean);
+}
+document.querySelectorAll('#materialTopupModeBtns .btn-option').forEach(b=>b.addEventListener('click',function(){this.classList.toggle('active');toggleTopupFields()}));
+function getTopupConfig(){
+  const modes=topupModes(),capRaw=parseInt(document.getElementById('topupRepeatCap').value,10),pctRaw=parseFloat(document.getElementById('topupRelaxPct').value),relaxBtn=topupRelaxBtn();
+  return {relax:modes.relax&&!relaxBtn.disabled,repeat:modes.repeat,repeatCap:isNaN(capRaw)?2:Math.min(6,Math.max(1,capRaw)),
+    relaxPct:isNaN(pctRaw)?0:Math.min(100,Math.max(1,pctRaw))};
+}
+
 const mockMaterialTagTree=[
   {id:'tg_free',name:'免费素材组',children:[{id:'tg_free_start',name:'免费-起量'},{id:'tg_free_new',name:'免费-新素材'}]},
   {id:'tg_edge',name:'大尺度素材/擦边',children:[{id:'tg_edge_high',name:'擦边-高消耗'},{id:'tg_edge_test',name:'擦边-测试'}]},
@@ -2661,15 +2773,110 @@ const mockMaterialData=[
   {id:'mat_012',type:'视频',name:'素材_012.mp4',vnName:'Khánh Dư Niên',w:720,h:1280,size:'230MB',duration:'00:15:14',source:'檀檀灰',time:'2026-05-10 16:31:47',user:'运营A',tags:['移动-测试'],script:'庆余年',folder:'短剧库/庆余年',bookId:'L0005',bookName:'庆余年',drama:'Joy of Life',lang:'英文',cost:1100,doroi:2.1,d0AdRoi:1.7,d0Iaa:390,compliance:76,oldCompliance:69,created:'2026-05-10',businessType:'付费',media:'TikTok'}
 ];
 initMaterialFilters();
-let previewVisible=false,previewTimer=null,previewData=[];
+let previewVisible=false,previewTimer=null,previewData=[],materialPreviewDramas=[];
 
 function toggleMaterialPreview(){clearTimeout(previewTimer);const section=document.getElementById('materialPreviewSection'),content=document.getElementById('materialPreviewContent'),btn=document.getElementById('btnPreview');if(previewVisible){closeMaterialPreview();return}previewVisible=true;section.classList.add('show');btn.textContent='收起预览';loadPreviewData()}
-function loadPreviewData(){const content=document.getElementById('materialPreviewContent');if(materialMode==='specify'){previewData=confirmedMaterials.slice();renderPreview();return}content.innerHTML='<div class="material-preview-empty">正在查询匹配素材...</div>';previewTimer=setTimeout(()=>{previewTimer=null;const shuffled=mockMaterialData.filter(materialPassesTagFilter).sort(()=>Math.random()-.5),count=Math.floor(Math.random()*10)+6;previewData=shuffled.slice(0,count).sort((a,b)=>b.cost-a.cost);renderPreview()},600)}
+function loadPreviewData(){
+  const content=document.getElementById('materialPreviewContent');
+  if(materialMode==='specify'){materialPreviewDramas=[];previewData=confirmedMaterials.slice();renderPreview();return}
+  content.innerHTML='<div class="material-preview-empty">正在查询匹配素材...</div>';
+  previewTimer=setTimeout(()=>{
+    previewTimer=null;
+    materialPreviewDramas=buildMaterialPreviewDramas();
+    previewData=materialPreviewDramas.flatMap(r=>r.eligible);
+    renderPreview();
+  },600);
+}
 function renderPreview(){const content=document.getElementById('materialPreviewContent');renderMaterialList(content);if(previewTab==='structure')renderAdStructure()}
-function renderMaterialList(content){const data=previewData;if(data.length===0){content.innerHTML='<div class="material-preview-empty">未找到匹配的素材</div>';return}const isMini=materialMode==='filter'&&currentStatScope()==='mini',displayData=data.length>10?data.slice(0,10):data;const rows=displayData.map(d=>`<tr><td style="color:var(--primary);text-decoration:underline;cursor:pointer">${d.name}</td><td>${d.bookId}</td><td>${d.bookName}</td><td>${d.drama}</td><td>${d.lang}</td><td>${d.businessType}</td><td>${d.media}</td><td>$${d.cost.toLocaleString()}</td><td>${d.doroi}</td><td>${d.d0AdRoi}%</td><td>$${d.d0Iaa.toLocaleString()}</td>${isMini?'':`<td>${d.compliance}%</td><td>${d.oldCompliance}%</td>`}<td>${d.created}</td></tr>`).join(''),heads=isMini?'':'<th>综合达标率</th><th>老达标率</th>',note=data.length>10?`<div class="material-preview-footer">共 ${data.length} 条，仅展示前 10 条</div>`:`<div class="material-preview-footer">共 ${data.length} 条</div>`;content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table"><thead><tr><th>素材名称</th><th>剧本ID</th><th>剧本名称</th><th>短剧</th><th>语言</th><th>业务类型</th><th>媒体</th><th>消耗</th><th>DOROI</th><th>D0广告ROI</th><th>D0 IAA</th>${heads}<th>创建时间</th></tr></thead><tbody>${rows}</tbody></table></div>${note}`}
+function materialQuotaUsed(m){
+  const snap=mockSnapshotFor(currentEditingTaskId);
+  if(!snap)return 0;
+  return getPackageAccounts().reduce((s,a)=>s+(snap.usedInAccount(m.name,a.id)?1:0),0);
+}
+function materialQuotaFull(m){return materialQuotaUsed(m)>=adStructNumber(document.getElementById('totalRepeatCount').value,1)}
+function conditionPasses(m,metric,op,v1,v2){
+  const v=topupMetricValue(m,metric);
+  if(op==='between'){const min=Number(v1),max=Number(v2);return (isNaN(min)||v>=min)&&(isNaN(max)||v<=max)}
+  const target=Number(v1);if(isNaN(target))return true;
+  switch(op){case'>=':return v>=target;case'>':return v>target;case'=':return v===target;case'<':return v<target;case'<=':return v<=target;default:return true}
+}
+function conditionRowValue(row){
+  const op=row.querySelector('.material-condition-operator').value;
+  if(op==='between'){const ins=row.querySelectorAll('.between-input-group .condition-input');return [ins[0]?ins[0].value:'',ins[1]?ins[1].value:'']}
+  const inp=row.querySelector('.single-input .condition-input');return [inp?inp.value:'',''];
+}
+function materialMatchesMainFilter(m){
+  if(!materialPassesTagFilter(m))return false;
+  const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
+  if(filterType!=='custom')return true;
+  const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
+  if(biz!=='unlimit'&&(biz==='free'?m.businessType!=='免费':m.businessType!=='付费'))return false;
+  if(currentStatScope()==='ns'){
+    const media=document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type;
+    if(media!=='unlimit'&&String(m.media||'').toLowerCase()!==media)return false;
+  }
+  return Array.from(document.querySelectorAll('#materialConditionGroup .condition-row')).every(r=>{
+    const metric=r.querySelector('.material-condition-metric').value,op=r.querySelector('.material-condition-operator').value,[v1,v2]=conditionRowValue(r);
+    return conditionPasses(m,metric,op,v1,v2);
+  });
+}
+function mainMaterialCountCap(){
+  if(document.querySelector('#materialFilterType .btn-option.active').dataset.type!=='custom')return Infinity;
+  const type=document.querySelector('#materialCountType .btn-option.active');
+  if(!type||type.dataset.type!=='custom')return Infinity;
+  const n=parseInt(document.getElementById('materialCount').value,10);
+  return isNaN(n)?Infinity:n;
+}
+function applyMainMaterialCount(rows){
+  const cap=mainMaterialCountCap();
+  if(cap===Infinity)return;
+  const metric=document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric,flat=[];
+  rows.forEach(r=>r.eligible.forEach(m=>flat.push({r,m})));
+  flat.sort((a,b)=>topupMetricValue(b.m,metric)-topupMetricValue(a.m,metric)||String(b.m.created).localeCompare(String(a.m.created)));
+  const keep=new Set(flat.slice(0,cap).map(x=>x.m));
+  rows.forEach(r=>{r.eligible=r.eligible.filter(m=>keep.has(m))});
+}
+function buildMaterialPreviewDramas(){
+  const topup=materialMode==='filter'?getTopupConfig():{relax:false,repeat:false,repeatCap:1,relaxPct:0};
+  const rows=getSelectedDramas().map(key=>{
+    const p=key.split('-'),name=p.slice(2,p.length-1).join('-')||key;
+    const all=mockMaterialData.filter(m=>m.drama===name&&materialMatchesMainFilter(m));
+    const excluded=all.filter(materialQuotaFull),eligible=all.filter(m=>!materialQuotaFull(m));
+    return {key,playbookId:p[0]||'',playbookName:p[1]||'',name,lang:p[p.length-1]||'',all,excluded,eligible,topup:[]};
+  });
+  applyMainMaterialCount(rows);
+  rows.forEach(r=>{if(topup.relax){const usedNames=new Set(r.all.map(m=>m.name));r.topup=topupRelaxCandidates(r.name,topup,usedNames)}});
+  return rows;
+}
+function renderMaterialList(content){
+  if(materialMode==='specify'){renderSpecifyMaterialList(content);return}
+  const rows=materialPreviewDramas;
+  if(rows.length===0){content.innerHTML='<div class="material-preview-empty">请先在表单中选择短剧</div>';return}
+  const body=rows.map((r,i)=>`<tr><td><span class="drama-name-link" onclick="openMaterialDetail(${i})">${r.name}</span></td><td>${r.lang}</td><td>${r.playbookName}</td><td>${r.playbookId}</td><td>${r.eligible.length}</td><td>${r.topup.length}</td><td>${r.excluded.length}</td></tr>`).join('');
+  content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table material-drama-table"><colgroup><col style="width:25%"><col style="width:8%"><col style="width:25%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup><thead><tr><th>短剧名称</th><th>语种</th><th>剧本名称</th><th>剧本ID</th><th>可投放素材数</th><th>补齐素材数</th><th>不可投放素材数 <i class="tip-icon">?<span class="tip-box">累计投放次数已满的素材数</span></i></th></tr></thead><tbody>${body}</tbody></table></div><div class="material-preview-footer">共 ${rows.length} 条</div>`;
+}
+function renderSpecifyMaterialList(content){const data=previewData;if(data.length===0){content.innerHTML='<div class="material-preview-empty">未找到匹配的素材</div>';return}const isMini=materialMode==='filter'&&currentStatScope()==='mini',displayData=data.length>10?data.slice(0,10):data;const rows=displayData.map(d=>`<tr><td style="color:var(--primary);text-decoration:underline;cursor:pointer">${d.name}</td><td>${d.bookId}</td><td>${d.bookName}</td><td>${d.drama}</td><td>${d.lang}</td><td>${d.businessType}</td><td>${d.media}</td><td>$${d.cost.toLocaleString()}</td><td>${d.doroi}</td><td>${d.d0AdRoi}%</td><td>$${d.d0Iaa.toLocaleString()}</td>${isMini?'':`<td>${d.compliance}%</td><td>${d.oldCompliance}%</td>`}<td>${d.created}</td></tr>`).join(''),heads=isMini?'':'<th>综合达标率</th><th>老达标率</th>',note=data.length>10?`<div class="material-preview-footer">共 ${data.length} 条，仅展示前 10 条</div>`:`<div class="material-preview-footer">共 ${data.length} 条</div>`;content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table"><thead><tr><th>素材名称</th><th>剧本ID</th><th>剧本名称</th><th>短剧</th><th>语言</th><th>业务类型</th><th>媒体</th><th>消耗</th><th>DOROI</th><th>D0广告ROI</th><th>D0 IAA</th>${heads}<th>创建时间</th></tr></thead><tbody>${rows}</tbody></table></div>${note}`}
+let currentMaterialDetailRow=null,materialDetailSort={key:'name',dir:'asc'};
+const DETAIL_SORT_GET={name:m=>m.name,oldCompliance:m=>m.oldCompliance,d0Iaa:m=>m.d0Iaa,d0AdRoi:m=>m.d0AdRoi,cost:m=>m.cost,d0PayUsers:m=>m.d0PayUsers,doroi:m=>m.doroi,compliance:m=>m.compliance};
+function fmtDetail(v){return v===undefined||v===null||v===''?'-':v}
+function openMaterialDetail(i){currentMaterialDetailRow=materialPreviewDramas[i]||null;if(!currentMaterialDetailRow)return;materialDetailSort={key:'name',dir:'asc'};document.getElementById('materialDetailOverlay').style.display='flex';renderMaterialDetail()}
+function closeMaterialDetail(){document.getElementById('materialDetailOverlay').style.display='none';currentMaterialDetailRow=null}
+function detailSortArrow(key){return materialDetailSort.key!==key?'↕':(materialDetailSort.dir==='asc'?'↑':'↓')}
+function sortMaterialDetail(key){if(materialDetailSort.key===key)materialDetailSort.dir=materialDetailSort.dir==='asc'?'desc':'asc';else materialDetailSort={key,dir:key==='name'?'asc':'desc'};renderMaterialDetail()}
+function renderMaterialDetail(){
+  const row=currentMaterialDetailRow;if(!row)return;
+  const rows=[...row.eligible.map(m=>({m,source:'filter',available:true})),...row.excluded.map(m=>({m,source:'filter',available:false})),...row.topup.map(m=>({m,source:'topup',available:true}))];
+  const get=DETAIL_SORT_GET[materialDetailSort.key]||DETAIL_SORT_GET.name;
+  rows.sort((a,b)=>{const va=get(a.m),vb=get(b.m);const c=(typeof va==='string'||typeof vb==='string')?String(va||'').localeCompare(String(vb||'')):(Number(va)||0)-(Number(vb)||0);return materialDetailSort.dir==='asc'?c:-c});
+  const th=(key,label)=>`<th class="detail-sort${materialDetailSort.key===key?' active':''}" onclick="sortMaterialDetail('${key}')">${label}<span class="arrow">${detailSortArrow(key)}</span></th>`;
+  const body=rows.length?rows.map(r=>`<tr><td><span class="adstruct-material-link">${r.m.name}</span></td><td><span class="src-tag ${r.source}">${r.source==='topup'?'补齐':'符合筛选'}</span></td><td>${r.available?'可投':'不可投'}</td><td>${fmtDetail(r.m.oldCompliance)}</td><td>${fmtDetail(r.m.d0Iaa)}</td><td>${fmtDetail(r.m.d0AdRoi)}</td><td>${fmtDetail(r.m.cost)}</td><td>${fmtDetail(r.m.d0PayUsers)}</td><td>${fmtDetail(r.m.doroi)}</td><td>${fmtDetail(r.m.compliance)}</td></tr>`).join(''):'<tr><td colspan="10" class="material-preview-empty">暂无素材</td></tr>';
+  document.getElementById('materialDetailHeader').innerHTML=`<div><span class="name">${row.name}</span><span class="meta">${row.lang}</span><span class="meta">${row.playbookName}</span><span class="meta">${row.playbookId}</span></div><span class="drawer-close" onclick="closeMaterialDetail()">&times;</span>`;
+  document.getElementById('materialDetailStats').innerHTML=`共匹配 <b>${row.eligible.length+row.excluded.length}</b> 条，已排除已投放 <b>${row.excluded.length}</b> 条，可投 <b>${row.eligible.length}</b> 条，补齐 <b>${row.topup.length}</b> 条`;
+  document.getElementById('materialDetailBody').innerHTML=`<div class="material-preview-table-wrap"><table class="material-detail-table"><thead><tr>${th('name','素材名称')}<th>素材来源</th><th>是否可投</th>${th('oldCompliance','老达标率')}${th('d0Iaa','D0 IAA')}${th('d0AdRoi','D0广告ROI')}${th('cost','消耗')}${th('d0PayUsers','D0充值用户数')}${th('doroi','DOROI')}${th('compliance','综合达标率')}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
 function updateSpecifyPreview(){if(previewVisible){previewData=confirmedMaterials.slice();renderPreview()}}
-function closeMaterialPreview(){clearTimeout(previewTimer);previewVisible=false;document.getElementById('materialPreviewSection').classList.remove('show');document.getElementById('btnPreview').textContent='预览素材'}
-function resetMaterialPreview(){if(previewVisible)closeMaterialPreview();previewData=[];previewTimer=null;document.getElementById('materialPreviewContent').innerHTML='<div class="material-preview-empty">点击「预览素材」查看匹配结果</div>';switchPreviewTab('list')}
+function closeMaterialPreview(){clearTimeout(previewTimer);previewVisible=false;closeMaterialDetail();document.getElementById('materialPreviewSection').classList.remove('show');document.getElementById('btnPreview').textContent='预览素材'}
+function resetMaterialPreview(){if(previewVisible)closeMaterialPreview();closeMaterialDetail();previewData=[];materialPreviewDramas=[];previewTimer=null;document.getElementById('materialPreviewContent').innerHTML='<div class="material-preview-empty">点击「预览素材」查看匹配结果</div>';switchPreviewTab('list')}
 // 任务配置任一改动（按钮组、输入框、下拉）即关闭预览区，需重新点击「预览素材」
 document.getElementById('autoTaskForm').addEventListener('input',resetMaterialPreview);
 document.getElementById('autoTaskForm').addEventListener('change',resetMaterialPreview);
@@ -2758,6 +2965,7 @@ renderTagChips('include');renderTagChips('exclude');
 
 // ==================== 广告结构预演 ====================
 let previewTab='list',currentEditingTaskId=null;
+syncTopupAvailability();
 const runSnapshotCache={},ADSTRUCT_TS_BASE=2105583170522849281,ADSTRUCT_LANG_CODE={'中文':'ZH','英文':'EN','泰文':'TH','马来文':'MS'};
 // 上一轮结束时的已投记账快照（mock）：有任务 ID 时按 ID 确定性生成，新建任务返回 null（零基点预演）
 function mockSnapshotFor(taskId){
@@ -2783,9 +2991,56 @@ function getDramaNameOf(key){const p=key.split('-');return p.slice(2,p.length-1)
 function getDramaLabelOf(key){const p=key.split('-');if(p.length<4)return key;const name=p.slice(2,p.length-1).join('-');return name?`${p[1]}-${name}`:key}
 function getDramaLangOf(key){const p=key.split('-');return p[p.length-1]}
 function getTargetingLabelOf(dramaKey){const ids=dramaTargetingMap.get(dramaKey)||[];const names=ids.map(id=>{const tp=mockTargetingPackages.find(t=>t.id===id);return tp?tp.name:''}).filter(Boolean);return names.length?names.join('、'):'自动定向'}
+const TOPUP_METRIC_KEY={compliance:'compliance',cost:'cost',doroi:'doroi',d0_ad_roi:'d0AdRoi',d0_iaa:'d0Iaa',old_compliance:'oldCompliance',d0_pay_users:'d0PayUsers'};
+function topupMetricValue(m,metric){return Number(m[TOPUP_METRIC_KEY[metric]||metric])||0}
+function materialMatchesRelaxedFilter(m,relaxed){
+  if(document.querySelector('#materialFilterType .btn-option.active').dataset.type!=='custom')return false;
+  if(!materialPassesTagFilter(m))return false;
+  const biz=document.querySelector('#businessTypeBtns .btn-option.active').dataset.type;
+  if(biz!=='unlimit'&&(biz==='free'?m.businessType!=='免费':m.businessType!=='付费'))return false;
+  if(currentStatScope()==='ns'){
+    const media=document.querySelector('#mediaFilterBtns .btn-option.active').dataset.type;
+    if(media!=='unlimit'&&String(m.media||'').toLowerCase()!==media)return false;
+  }
+  return relaxed.every(c=>conditionPasses(m,c.metric,c.operator,c.value===undefined?c.min:c.value,c.max));
+}
+function topupRelaxCandidates(dramaName,cfg,usedNames){
+  if(!cfg.relax)return [];
+  const relaxed=buildRelaxedConditions(cfg.relaxPct),sortMetric=document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric;
+  return mockMaterialData.filter(m=>m.drama===dramaName&&!usedNames.has(m.name)&&!materialQuotaFull(m)&&materialMatchesRelaxedFilter(m,relaxed))
+    .sort((a,b)=>topupMetricValue(b,sortMetric)-topupMetricValue(a,sortMetric)||String(b.created).localeCompare(String(a.created)));
+}
+function applyTopupToCampaigns(campaignMats,adCount,dramaName,topup,stat,mainNames){
+  if(!topup.relax&&!topup.repeat)return;
+  const sortMetric=document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric;
+  campaignMats.forEach(mats=>{
+    if(mats.length>=adCount)return;
+    if(topup.relax){
+      const usedNames=new Set([...(mainNames||[]),...mats.map(m=>m.name)]);
+      for(const m of topupRelaxCandidates(dramaName,topup,usedNames)){
+        if(mats.length>=adCount)break;
+        mats.push(m);usedNames.add(m.name);stat.relax++;
+      }
+    }
+    if(topup.repeat&&mats.length<adCount){
+      const counts={};mats.forEach(m=>counts[m.name]=(counts[m.name]||0)+1);
+      const repeatOrder=mats.slice().sort((a,b)=>topupMetricValue(b,sortMetric)-topupMetricValue(a,sortMetric));
+      let progressed=true;
+      while(mats.length<adCount&&progressed){
+        progressed=false;
+        for(const m of repeatOrder){
+          if(mats.length>=adCount)break;
+          if((counts[m.name]||0)<topup.repeatCap){mats.push(m);counts[m.name]=(counts[m.name]||0)+1;stat.repeat++;progressed=true}
+        }
+      }
+    }
+    if(mats.length<adCount)stat.short++;
+  });
+}
 function buildAdStructurePreview(){
-  const pool=previewData.slice(),dramaKeys=getSelectedDramas();
-  const adCount=adStructNumber(document.getElementById('adCount').value,30);
+  const dramaKeys=getSelectedDramas();
+  const adCount=adStructNumber(document.getElementById('adCount').value,6);
+  const topup=materialMode==='filter'?getTopupConfig():{relax:false,repeat:false,repeatCap:1,relaxPct:0};
   const singleM=adStructNumber(document.getElementById('singleRoundRepeat').value,1);
   const totalN=adStructNumber(document.getElementById('totalRepeatCount').value,1);
   const limitRaw=document.getElementById('campaignLimit').value;
@@ -2798,7 +3053,10 @@ function buildAdStructurePreview(){
   const snap=mockSnapshotFor(currentEditingTaskId);
   return dramaKeys.map(dramaKey=>{
     const dramaName=getDramaNameOf(dramaKey),dramaLang=getDramaLangOf(dramaKey);
-    const base={dramaKey,dramaName,dramaLang,dramaLabel:getDramaLabelOf(dramaKey),reason:'',accounts:[],campaigns:0,ads:0};
+    const dramaRow=materialPreviewDramas.find(r=>r.key===dramaKey);
+    const pool=(dramaRow?dramaRow.eligible:previewData).slice();
+    const mainNames=new Set(pool.map(m=>m.name));
+    const base={dramaKey,dramaName,dramaLang,dramaLabel:getDramaLabelOf(dramaKey),reason:'',accounts:[],campaigns:0,ads:0,topupRelax:0,topupRepeat:0,topupShort:0};
     if(pool.length===0)return {...base,reason:'没有可投放素材'};
     if(pkgAccounts.length===0)return {...base,reason:'未选择账户包，或账户包内无账户'};
     if(perAccount!==Infinity&&accountThreshold!==Infinity&&pkgAccounts.filter(a=>(snap?snap.builtSeriesOf(a.id):0)>=perAccount).length>=accountThreshold)return {...base,reason:'已达结束运行条件，本轮该短剧停建'};
@@ -2822,6 +3080,8 @@ function buildAdStructurePreview(){
       if(cur.length>=adCount){campaignMats.push(cur);cur=[];curSet=new Set()}
     }
     if(cur.length&&campaignMats.length<campaignCount)campaignMats.push(cur);
+    const topupStat={relax:0,repeat:0,short:0};
+    applyTopupToCampaigns(campaignMats,adCount,dramaName,topup,topupStat,mainNames);
     const placed=participating.map(a=>({a,campaigns:[],seen:{}}));
     campaignMats.forEach(mats=>{
       let best=null,bestScore=null;
@@ -2829,7 +3089,7 @@ function buildAdStructurePreview(){
       best.campaigns.push(mats);mats.forEach(m=>{best.seen[m.name]=(best.seen[m.name]||0)+1});
     });
     const accounts=placed.filter(p=>p.campaigns.length>0).map(p=>({id:p.a.id,name:p.a.name,campaigns:p.campaigns}));
-    return {...base,accounts,campaigns:accounts.reduce((s,a)=>s+a.campaigns.length,0),ads:accounts.reduce((s,a)=>s+a.campaigns.reduce((t,c)=>t+c.length,0),0)};
+    return {...base,accounts,campaigns:accounts.reduce((s,a)=>s+a.campaigns.length,0),ads:accounts.reduce((s,a)=>s+a.campaigns.reduce((t,c)=>t+c.length,0),0),topupRelax:topupStat.relax,topupRepeat:topupStat.repeat,topupShort:topupStat.short};
   });
 }
 function renderAdStructure(){
@@ -2864,6 +3124,9 @@ function renderAdStructure(){
       });
     });
   });
+  const topupRelax=groups.reduce((s,g)=>s+(g.topupRelax||0),0),topupRepeat=groups.reduce((s,g)=>s+(g.topupRepeat||0),0),topupShort=groups.reduce((s,g)=>s+(g.topupShort||0),0);
+  if(topupRelax||topupRepeat)notes.push(`本轮补齐 ${topupRelax+topupRepeat} 条（放宽召回 ${topupRelax} 条，组内重复 ${topupRepeat} 条）`);
+  if(topupShort)notes.push(`${topupShort} 个广告组素材不足目标，已按实际条数建组`);
   // 表头：短剧、账户跨两行，计划信息/广告组信息/广告-创意 三段分组；列宽固定，系列名称收窄、余量给素材
   const cols=`<colgroup><col style="width:8%"><col style="width:18%"><col style="width:9%"><col style="width:29%"><col style="width:11%"><col style="width:25%"></colgroup>`;
   const head=`<tr><th rowspan="2">短剧</th><th rowspan="2">账户</th><th colspan="2">计划信息</th><th>广告组信息</th><th>广告/创意</th></tr><tr><th>广告目标</th><th>系列名称</th><th>定向包</th><th>素材</th></tr>`;
@@ -3015,7 +3278,7 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
       monitorLink:isSales?{promotionType:salesStrategy==='H5'?4:1,promotionChannel:salesStrategy==='H5'?2:1,callbackDatas:['completeRegistrationCode','purchaseCode','subscribeCode'],pixelId:document.getElementById('salesPixelId').value,channelNo:document.getElementById('salesChannelNo').value}:null},
     identities:identityResults,
     campaign,adGroup,ad,
-    material:materialMode==='specify'?{mode:'specify',items:confirmedMaterials.map(m=>m.id),repeatCount:singleRoundRepeat,totalRepeatCount,adCount:document.getElementById('adCount').value||30}:{mode:'filter',createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
+    material:materialMode==='specify'?{mode:'specify',items:confirmedMaterials.map(m=>m.id),repeatCount:singleRoundRepeat,totalRepeatCount,adCount:document.getElementById('adCount').value||6}:{mode:'filter',createTime:document.querySelector('#materialCreateTime .btn-option.active').dataset.day,
       filterType:document.querySelector('#materialFilterType .btn-option.active').dataset.type,
       statScope:currentStatScope(),
       businessType:document.querySelector('#businessTypeBtns .btn-option.active').dataset.type,
@@ -3025,9 +3288,10 @@ document.getElementById('autoTaskForm').addEventListener('submit',function(e){e.
       excludeTags:serializeTagSelection('exclude'),
       sortMetric:document.querySelector('#sortMetricBtns .btn-option.active').dataset.metric,
       materialCount:document.querySelector('#materialCountType .btn-option.active').dataset.type==='custom'?document.getElementById('materialCount').value:'unlimit',
-      conditions:Array.from(document.querySelectorAll('#materialConditionGroup .condition-row')).map(r=>{const m=r.querySelector('.material-condition-metric').value,o=r.querySelector('.material-condition-operator').value,ins=r.querySelectorAll('.condition-input');return o==='between'?{metric:m,operator:o,min:ins[0].value,max:ins[1].value}:{metric:m,operator:o,value:ins[0].value}}),
+      conditions:Array.from(document.querySelectorAll('#materialConditionGroup .condition-row')).map(r=>{const m=r.querySelector('.material-condition-metric').value,o=r.querySelector('.material-condition-operator').value,[v1,v2]=conditionRowValue(r);return o==='between'?{metric:m,operator:o,min:v1,max:v2}:{metric:m,operator:o,value:v1}}),
       repeatCount:singleRoundRepeat,totalRepeatCount,
-      adCount:document.getElementById('adCount').value||30}};
+      topup:getTopupConfig(),
+      adCount:document.getElementById('adCount').value||6}};
   const expiredDramas=Array.from(dramaScheduleMap.entries()).filter(([k,v])=>isScheduleExpired(v)).map(([k])=>k);
   if(expiredDramas.length)alert('以下短剧排期早于任务执行时间，排期参数不生效，请确认或修改排期：\n'+expiredDramas.join('\n'));
   console.log('提交数据：',formData);alert('任务创建成功！');closeTaskModal()});
