@@ -1261,6 +1261,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 
       <div class="form-footer">
         <button type="button" class="btn-cancel" onclick="closeTaskModal()">取消</button>
+        <span class="tip-text" id="btnPreviewHint" style="display:none;align-self:center">请先选择素材</span>
         <button type="button" class="btn-cancel" id="btnPreview" onclick="toggleMaterialPreview()" style="border-color:var(--primary);color:var(--primary)">预览素材</button>
         <button type="submit" class="btn-submit">确定</button>
       </div>
@@ -2221,13 +2222,16 @@ function checkMaterialFilterVisible(){
   applyStatScope();
 }
 function checkMaterialConditionRequired(){
+  const hint=document.getElementById('btnPreviewHint');
   if(materialMode==='specify'){
     const hasSelection=confirmedMaterials.length>0;
     document.getElementById('materialConditionRequired').classList.remove('show');
     const btn=document.getElementById('btnPreview');
     if(btn){btn.disabled=!hasSelection;btn.style.opacity=hasSelection?'1':'0.5';btn.style.cursor=hasSelection?'pointer':'not-allowed'}
+    if(hint)hint.style.display=hasSelection?'none':'';
     return;
   }
+  if(hint)hint.style.display='none';
   const filterType=document.querySelector('#materialFilterType .btn-option.active').dataset.type;
   const needCheck=filterType==='custom',hasRows=document.querySelectorAll('#materialConditionGroup .condition-row').length>0;
   document.getElementById('materialConditionRequired').classList.toggle('show',needCheck&&!hasRows);
@@ -2286,6 +2290,7 @@ function clearConfirmedMaterials(){
   if(!confirm('确定清空全部已选素材吗？'))return;
   confirmedMaterials=[];materialSelected={};
   renderSelectedTags();
+  checkMaterialConditionRequired();
   if(materialMode==='specify')updateSpecifyPreview();
 }
 
@@ -2374,10 +2379,11 @@ function confirmMaterialSelect(){
   if(ids.length>MAT_MAX_SELECT){alert(`最多选择 ${MAT_MAX_SELECT} 个素材`);return}
   confirmedMaterials=mockMaterialData.filter(m=>materialSelected[m.id]);
   renderSelectedTags();
+  checkMaterialConditionRequired();
   closeMaterialDialog();
   if(materialMode==='specify')updateSpecifyPreview();
 }
-function removeConfirmedMaterial(id){confirmedMaterials=confirmedMaterials.filter(m=>m.id!==id);delete materialSelected[id];renderSelectedTags();if(materialMode==='specify')updateSpecifyPreview()}
+function removeConfirmedMaterial(id){confirmedMaterials=confirmedMaterials.filter(m=>m.id!==id);delete materialSelected[id];renderSelectedTags();checkMaterialConditionRequired();if(materialMode==='specify')updateSpecifyPreview()}
 
 // ==================== 投放配置/广告组设置/广告设置 交互 ====================
 ['#campaignObjective','#campaignType','#productSource','#campaignStatus','#optimizationGoal','#placement','#campaignBidStrategy','#appEventCount','#userComments','#videoDownload','#videoShare','#appBizType','#delayedDeepLink'].forEach(bindBtnGroup);
@@ -2778,7 +2784,7 @@ let previewVisible=false,previewTimer=null,previewData=[],materialPreviewDramas=
 function toggleMaterialPreview(){clearTimeout(previewTimer);const section=document.getElementById('materialPreviewSection'),content=document.getElementById('materialPreviewContent'),btn=document.getElementById('btnPreview');if(previewVisible){closeMaterialPreview();return}previewVisible=true;section.classList.add('show');btn.textContent='收起预览';loadPreviewData()}
 function loadPreviewData(){
   const content=document.getElementById('materialPreviewContent');
-  if(materialMode==='specify'){materialPreviewDramas=[];previewData=confirmedMaterials.slice();renderPreview();return}
+  if(materialMode==='specify'){materialPreviewDramas=buildSpecifyPreviewDramas();previewData=confirmedMaterials.slice();renderPreview();return}
   content.innerHTML='<div class="material-preview-empty">正在查询匹配素材...</div>';
   previewTimer=setTimeout(()=>{
     previewTimer=null;
@@ -2836,6 +2842,14 @@ function applyMainMaterialCount(rows){
   const keep=new Set(flat.slice(0,cap).map(x=>x.m));
   rows.forEach(r=>{r.eligible=r.eligible.filter(m=>keep.has(m))});
 }
+function buildSpecifyPreviewDramas(){
+  return getSelectedDramas().map(key=>{
+    const p=key.split('-'),name=p.slice(2,p.length-1).join('-')||key;
+    const all=confirmedMaterials.filter(m=>m.drama===name);
+    const excluded=all.filter(materialQuotaFull),eligible=all.filter(m=>!materialQuotaFull(m));
+    return {key,playbookId:p[0]||'',playbookName:p[1]||'',name,lang:p[p.length-1]||'',all,excluded,eligible,topup:[]};
+  });
+}
 function buildMaterialPreviewDramas(){
   const topup=materialMode==='filter'?getTopupConfig():{relax:false,repeat:false,repeatCap:1,relaxPct:0};
   const rows=getSelectedDramas().map(key=>{
@@ -2849,13 +2863,16 @@ function buildMaterialPreviewDramas(){
   return rows;
 }
 function renderMaterialList(content){
-  if(materialMode==='specify'){renderSpecifyMaterialList(content);return}
   const rows=materialPreviewDramas;
   if(rows.length===0){content.innerHTML='<div class="material-preview-empty">请先在表单中选择短剧</div>';return}
-  const body=rows.map((r,i)=>`<tr><td><span class="drama-name-link" onclick="openMaterialDetail(${i})">${r.name}</span></td><td>${r.lang}</td><td>${r.playbookName}</td><td>${r.playbookId}</td><td>${r.eligible.length}</td><td>${r.topup.length}</td><td>${r.excluded.length}</td></tr>`).join('');
-  content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table material-drama-table"><colgroup><col style="width:25%"><col style="width:8%"><col style="width:25%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup><thead><tr><th>短剧名称</th><th>语种</th><th>剧本名称</th><th>剧本ID</th><th>可投放素材数</th><th>补齐素材数</th><th>不可投放素材数 <i class="tip-icon">?<span class="tip-box">累计投放次数已满的素材数</span></i></th></tr></thead><tbody>${body}</tbody></table></div><div class="material-preview-footer">共 ${rows.length} 条</div>`;
+  const isSpecify=materialMode==='specify';
+  const body=rows.map((r,i)=>`<tr><td><span class="drama-name-link" onclick="openMaterialDetail(${i})">${r.name}</span></td><td>${r.lang}</td><td>${r.playbookName}</td><td>${r.playbookId}</td><td>${r.eligible.length}</td>${isSpecify?'':`<td>${r.topup.length}</td>`}<td>${r.excluded.length}</td></tr>`).join('');
+  const cols=isSpecify?'<colgroup><col style="width:26%"><col style="width:8%"><col style="width:26%"><col style="width:14%"><col style="width:13%"><col style="width:13%"></colgroup>':'<colgroup><col style="width:25%"><col style="width:8%"><col style="width:25%"><col style="width:14%"><col style="width:9%"><col style="width:9%"><col style="width:10%"></colgroup>';
+  const heads=isSpecify?'':'<th>补齐素材数</th>';
+  const orphan=isSpecify?confirmedMaterials.filter(m=>!rows.some(r=>r.name===m.drama)).length:0;
+  const footer=`<div class="material-preview-footer">共 ${rows.length} ${isSpecify?'个短剧':'条'}${isSpecify&&orphan?`；已选素材中 ${orphan} 条未挂当前已选短剧，不参与投放`:''}</div>`;
+  content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table material-drama-table">${cols}<thead><tr><th>短剧名称</th><th>语种</th><th>剧本名称</th><th>剧本ID</th><th>可投放素材数</th>${heads}<th>不可投放素材数 <i class="tip-icon">?<span class="tip-box">累计投放次数已满的素材数</span></i></th></tr></thead><tbody>${body}</tbody></table></div>${footer}`;
 }
-function renderSpecifyMaterialList(content){const data=previewData;if(data.length===0){content.innerHTML='<div class="material-preview-empty">未找到匹配的素材</div>';return}const isMini=materialMode==='filter'&&currentStatScope()==='mini',displayData=data.length>10?data.slice(0,10):data;const rows=displayData.map(d=>`<tr><td style="color:var(--primary);text-decoration:underline;cursor:pointer">${d.name}</td><td>${d.bookId}</td><td>${d.bookName}</td><td>${d.drama}</td><td>${d.lang}</td><td>${d.businessType}</td><td>${d.media}</td><td>$${d.cost.toLocaleString()}</td><td>${d.doroi}</td><td>${d.d0AdRoi}%</td><td>$${d.d0Iaa.toLocaleString()}</td>${isMini?'':`<td>${d.compliance}%</td><td>${d.oldCompliance}%</td>`}<td>${d.created}</td></tr>`).join(''),heads=isMini?'':'<th>综合达标率</th><th>老达标率</th>',note=data.length>10?`<div class="material-preview-footer">共 ${data.length} 条，仅展示前 10 条</div>`:`<div class="material-preview-footer">共 ${data.length} 条</div>`;content.innerHTML=`<div class="material-preview-table-wrap"><table class="material-preview-table"><thead><tr><th>素材名称</th><th>剧本ID</th><th>剧本名称</th><th>短剧</th><th>语言</th><th>业务类型</th><th>媒体</th><th>消耗</th><th>DOROI</th><th>D0广告ROI</th><th>D0 IAA</th>${heads}<th>创建时间</th></tr></thead><tbody>${rows}</tbody></table></div>${note}`}
 let currentMaterialDetailRow=null,materialDetailSort={key:'name',dir:'asc'};
 const DETAIL_SORT_GET={name:m=>m.name,oldCompliance:m=>m.oldCompliance,d0Iaa:m=>m.d0Iaa,d0AdRoi:m=>m.d0AdRoi,cost:m=>m.cost,d0PayUsers:m=>m.d0PayUsers,doroi:m=>m.doroi,compliance:m=>m.compliance};
 function fmtDetail(v){return v===undefined||v===null||v===''?'-':v}
@@ -2865,16 +2882,17 @@ function detailSortArrow(key){return materialDetailSort.key!==key?'↕':(materia
 function sortMaterialDetail(key){if(materialDetailSort.key===key)materialDetailSort.dir=materialDetailSort.dir==='asc'?'desc':'asc';else materialDetailSort={key,dir:key==='name'?'asc':'desc'};renderMaterialDetail()}
 function renderMaterialDetail(){
   const row=currentMaterialDetailRow;if(!row)return;
-  const rows=[...row.eligible.map(m=>({m,source:'filter',available:true})),...row.excluded.map(m=>({m,source:'filter',available:false})),...row.topup.map(m=>({m,source:'topup',available:true}))];
+  const isSpecify=materialMode==='specify';
+  const rows=[...row.eligible.map(m=>({m,source:'filter',available:true})),...row.excluded.map(m=>({m,source:'filter',available:false})),...(isSpecify?[]:row.topup.map(m=>({m,source:'topup',available:true})))];
   const get=DETAIL_SORT_GET[materialDetailSort.key]||DETAIL_SORT_GET.name;
   rows.sort((a,b)=>{const va=get(a.m),vb=get(b.m);const c=(typeof va==='string'||typeof vb==='string')?String(va||'').localeCompare(String(vb||'')):(Number(va)||0)-(Number(vb)||0);return materialDetailSort.dir==='asc'?c:-c});
   const th=(key,label)=>`<th class="detail-sort${materialDetailSort.key===key?' active':''}" onclick="sortMaterialDetail('${key}')">${label}<span class="arrow">${detailSortArrow(key)}</span></th>`;
-  const body=rows.length?rows.map(r=>`<tr><td><span class="adstruct-material-link">${r.m.name}</span></td><td><span class="src-tag ${r.source}">${r.source==='topup'?'补齐':'符合筛选'}</span></td><td>${r.available?'可投':'不可投'}</td><td>${fmtDetail(r.m.oldCompliance)}</td><td>${fmtDetail(r.m.d0Iaa)}</td><td>${fmtDetail(r.m.d0AdRoi)}</td><td>${fmtDetail(r.m.cost)}</td><td>${fmtDetail(r.m.d0PayUsers)}</td><td>${fmtDetail(r.m.doroi)}</td><td>${fmtDetail(r.m.compliance)}</td></tr>`).join(''):'<tr><td colspan="10" class="material-preview-empty">暂无素材</td></tr>';
+  const body=rows.length?rows.map(r=>`<tr><td><span class="adstruct-material-link">${r.m.name}</span></td>${isSpecify?'':`<td><span class="src-tag ${r.source}">${r.source==='topup'?'补齐':'符合筛选'}</span></td>`}<td>${r.available?'可投':'不可投'}</td><td>${fmtDetail(r.m.oldCompliance)}</td><td>${fmtDetail(r.m.d0Iaa)}</td><td>${fmtDetail(r.m.d0AdRoi)}</td><td>${fmtDetail(r.m.cost)}</td><td>${fmtDetail(r.m.d0PayUsers)}</td><td>${fmtDetail(r.m.doroi)}</td><td>${fmtDetail(r.m.compliance)}</td></tr>`).join(''):`<tr><td colspan="${isSpecify?9:10}" class="material-preview-empty">暂无素材</td></tr>`;
   document.getElementById('materialDetailHeader').innerHTML=`<div><span class="name">${row.name}</span><span class="meta">${row.lang}</span><span class="meta">${row.playbookName}</span><span class="meta">${row.playbookId}</span></div><span class="drawer-close" onclick="closeMaterialDetail()">&times;</span>`;
-  document.getElementById('materialDetailStats').innerHTML=`共匹配 <b>${row.eligible.length+row.excluded.length}</b> 条，已排除已投放 <b>${row.excluded.length}</b> 条，可投 <b>${row.eligible.length}</b> 条，补齐 <b>${row.topup.length}</b> 条`;
-  document.getElementById('materialDetailBody').innerHTML=`<div class="material-preview-table-wrap"><table class="material-detail-table"><thead><tr>${th('name','素材名称')}<th>素材来源</th><th>是否可投</th>${th('oldCompliance','老达标率')}${th('d0Iaa','D0 IAA')}${th('d0AdRoi','D0广告ROI')}${th('cost','消耗')}${th('d0PayUsers','D0充值用户数')}${th('doroi','DOROI')}${th('compliance','综合达标率')}</tr></thead><tbody>${body}</tbody></table></div>`;
+  document.getElementById('materialDetailStats').innerHTML=isSpecify?`共匹配 <b>${row.eligible.length+row.excluded.length}</b> 条，可投 <b>${row.eligible.length}</b> 条，不可投 <b>${row.excluded.length}</b> 条`:`共匹配 <b>${row.eligible.length+row.excluded.length}</b> 条，已排除已投放 <b>${row.excluded.length}</b> 条，可投 <b>${row.eligible.length}</b> 条，补齐 <b>${row.topup.length}</b> 条`;
+  document.getElementById('materialDetailBody').innerHTML=`<div class="material-preview-table-wrap"><table class="material-detail-table"><thead><tr>${th('name','素材名称')}${isSpecify?'':'<th>素材来源</th>'}<th>是否可投</th>${th('oldCompliance','老达标率')}${th('d0Iaa','D0 IAA')}${th('d0AdRoi','D0广告ROI')}${th('cost','消耗')}${th('d0PayUsers','D0充值用户数')}${th('doroi','DOROI')}${th('compliance','综合达标率')}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
-function updateSpecifyPreview(){if(previewVisible){previewData=confirmedMaterials.slice();renderPreview()}}
+function updateSpecifyPreview(){if(previewVisible){materialPreviewDramas=buildSpecifyPreviewDramas();previewData=confirmedMaterials.slice();renderPreview()}}
 function closeMaterialPreview(){clearTimeout(previewTimer);previewVisible=false;closeMaterialDetail();document.getElementById('materialPreviewSection').classList.remove('show');document.getElementById('btnPreview').textContent='预览素材'}
 function resetMaterialPreview(){if(previewVisible)closeMaterialPreview();closeMaterialDetail();previewData=[];materialPreviewDramas=[];previewTimer=null;document.getElementById('materialPreviewContent').innerHTML='<div class="material-preview-empty">点击「预览素材」查看匹配结果</div>';switchPreviewTab('list')}
 // 任务配置任一改动（按钮组、输入框、下拉）即关闭预览区，需重新点击「预览素材」
@@ -3054,10 +3072,10 @@ function buildAdStructurePreview(){
   return dramaKeys.map(dramaKey=>{
     const dramaName=getDramaNameOf(dramaKey),dramaLang=getDramaLangOf(dramaKey);
     const dramaRow=materialPreviewDramas.find(r=>r.key===dramaKey);
-    const pool=(dramaRow?dramaRow.eligible:previewData).slice();
+    const pool=(materialMode==='specify'?(dramaRow?dramaRow.eligible:[]):(dramaRow?dramaRow.eligible:previewData)).slice();
     const mainNames=new Set(pool.map(m=>m.name));
     const base={dramaKey,dramaName,dramaLang,dramaLabel:getDramaLabelOf(dramaKey),reason:'',accounts:[],campaigns:0,ads:0,topupRelax:0,topupRepeat:0,topupShort:0};
-    if(pool.length===0)return {...base,reason:'没有可投放素材'};
+    if(pool.length===0)return {...base,reason:materialMode==='specify'&&dramaRow&&dramaRow.all.length>0?'素材累计投放次数已用尽，本轮无素材可投':'没有可投放素材'};
     if(pkgAccounts.length===0)return {...base,reason:'未选择账户包，或账户包内无账户'};
     if(perAccount!==Infinity&&accountThreshold!==Infinity&&pkgAccounts.filter(a=>(snap?snap.builtSeriesOf(a.id):0)>=perAccount).length>=accountThreshold)return {...base,reason:'已达结束运行条件，本轮该短剧停建'};
     const participating=[];
@@ -3082,6 +3100,7 @@ function buildAdStructurePreview(){
     if(cur.length&&campaignMats.length<campaignCount)campaignMats.push(cur);
     const topupStat={relax:0,repeat:0,short:0};
     applyTopupToCampaigns(campaignMats,adCount,dramaName,topup,topupStat,mainNames);
+    if(materialMode==='specify')topupStat.short=campaignMats.filter(c=>c.length<adCount).length;
     const placed=participating.map(a=>({a,campaigns:[],seen:{}}));
     campaignMats.forEach(mats=>{
       let best=null,bestScore=null;
