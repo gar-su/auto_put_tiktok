@@ -182,6 +182,7 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 .drama-targeting-row{border:1px solid #ebeef5;border-radius:6px;padding:12px;margin-bottom:8px;background:var(--white)}
 .drama-targeting-row-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .drama-targeting-row-header .drama-targeting-name{font-size:14px;font-weight:500;color:var(--text)}
+.drama-level1-tag{display:inline-flex;align-items:center;background:#f0f9eb;border:1px solid #c2e7b0;border-radius:3px;padding:1px 8px;font-size:12px;color:var(--success);margin-left:8px;font-weight:400}
 .drama-targeting-row-header .drama-targeting-remove{cursor:pointer;color:var(--text-secondary);font-size:18px;line-height:1}
 .drama-targeting-row-header .drama-targeting-remove:hover{color:var(--danger)}
 .drama-targeting-tags{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1674,6 +1675,7 @@ function resetTaskForm(){
   dramaTargetingMap.clear();
   dramaStatusMap.clear();
   dramaScheduleMap.clear();
+  dramaLabelMap.clear();
   document.getElementById('selectedDramasArea').style.display='none';
   document.getElementById('dramaSearchResult').innerHTML='<div class="drama-placeholder">请输入搜索条件进行搜索</div>';
   closeMaterialPreview();
@@ -1715,6 +1717,7 @@ let editingTpId = null, tpSelectedRegions = [];
 let dramaTargetingMap = new Map();
 let dramaStatusMap = new Map();
 let dramaScheduleMap = new Map();
+let dramaLabelMap = new Map();
 let currentTargetingDramaKey = null, batchSelectedIds = [];
 let materialMode = 'filter', confirmedMaterials = [], materialSelected = {}, materialFiltered = [], matPage = 0;
 const langLabelMap = {zh:'中文',en:'英语',ja:'日语',ko:'韩语',th:'泰语',es:'西班牙语',pt:'葡萄牙语',ar:'阿拉伯语',id:'印尼语',vi:'越南语'};
@@ -2019,21 +2022,21 @@ document.getElementById('apName').addEventListener('input',function(){document.g
 
 // ==================== 短剧库 ====================
 const mockDramaLib=[
-  {playbookId:'L0001',playbookName:'繁花',name:'繁花',lang:'中文',status:'已上线'},
-  {playbookId:'L0001',playbookName:'繁花',name:'Blooming',lang:'英文',status:'已上线'},
-  {playbookId:'L0001',playbookName:'繁花',name:'บุษบา',lang:'泰文',status:'已上线'},
-  {playbookId:'L0001',playbookName:'繁花',name:'Mekar',lang:'马来文',status:'预上线'},
-  {playbookId:'L0002',playbookName:'狂飙',name:'狂飙',lang:'中文',status:'已上线'},
-  {playbookId:'L0002',playbookName:'狂飙',name:'The Knockout',lang:'英文',status:'预上线'},
-  {playbookId:'L0003',playbookName:'漫长的季节',name:'漫长的季节',lang:'中文',status:'已上线'},
-  {playbookId:'L0003',playbookName:'漫长的季节',name:'The Long Season',lang:'英文',status:'预上线'},
-  {playbookId:'L0004',playbookName:'三体',name:'三体',lang:'中文',status:'已上线'},
-  {playbookId:'L0004',playbookName:'三体',name:'Three-Body',lang:'英文',status:'预上线'},
-  {playbookId:'L0005',playbookName:'庆余年',name:'庆余年',lang:'中文',status:'已上线'},
-  {playbookId:'L0006',playbookName:'琅琊榜',name:'琅琊榜',lang:'中文',status:'已上线'},
-  {playbookId:'L0007',playbookName:'知否',name:'知否',lang:'中文',status:'已上线'},
-  {playbookId:'L0008',playbookName:'甄嬛传',name:'甄嬛传',lang:'中文',status:'已上线'},
-  {playbookId:'L0009',playbookName:'待映剧',name:'待映剧',lang:'中文',status:'待上线'},
+  {playbookId:'L0001',playbookName:'繁花',name:'繁花',lang:'中文',status:'已上线',label1:'女频'},
+  {playbookId:'L0001',playbookName:'繁花',name:'Blooming',lang:'英文',status:'已上线',label1:'女频'},
+  {playbookId:'L0001',playbookName:'繁花',name:'บุษบา',lang:'泰文',status:'已上线',label1:'女频'},
+  {playbookId:'L0001',playbookName:'繁花',name:'Mekar',lang:'马来文',status:'预上线',label1:'中性'},
+  {playbookId:'L0002',playbookName:'狂飙',name:'狂飙',lang:'中文',status:'已上线',label1:'男频'},
+  {playbookId:'L0002',playbookName:'狂飙',name:'The Knockout',lang:'英文',status:'预上线',label1:'男频'},
+  {playbookId:'L0003',playbookName:'漫长的季节',name:'漫长的季节',lang:'中文',status:'已上线',label1:'中性'},
+  {playbookId:'L0003',playbookName:'漫长的季节',name:'The Long Season',lang:'英文',status:'预上线',label1:'中性'},
+  {playbookId:'L0004',playbookName:'三体',name:'三体',lang:'中文',status:'已上线',label1:'男频'},
+  {playbookId:'L0004',playbookName:'三体',name:'Three-Body',lang:'英文',status:'预上线',label1:'男频'},
+  {playbookId:'L0005',playbookName:'庆余年',name:'庆余年',lang:'中文',status:'已上线',label1:'男频'},
+  {playbookId:'L0006',playbookName:'琅琊榜',name:'琅琊榜',lang:'中文',status:'已上线',label1:'男频'},
+  {playbookId:'L0007',playbookName:'知否',name:'知否',lang:'中文',status:'已上线',label1:'女频'},
+  {playbookId:'L0008',playbookName:'甄嬛传',name:'甄嬛传',lang:'中文',status:'已上线',label1:''},
+  {playbookId:'L0009',playbookName:'待映剧',name:'待映剧',lang:'中文',status:'待上线',label1:'女频'},
 ];
 
 // ==================== 短剧搜索 ====================
@@ -2053,7 +2056,7 @@ function searchDramas(){
   const lang=document.getElementById('dramaLangSelect').value;
   const result=document.getElementById('dramaSearchResult');
   const langMap={zh:'中文',en:'英文',th:'泰文',ms:'马来文'};
-  const cardFor=d=>`<div class="drama-result-card" data-status="${d.status}"><div class="drama-result-info"><div class="drama-result-item"><span class="label">剧本名称：</span><span class="value">${d.playbookName}</span></div><div class="drama-result-item"><span class="label">剧本ID：</span><span class="value">${d.playbookId}</span></div><div class="drama-result-item"><span class="label">短剧名称：</span><span class="value">${d.name}</span></div><div class="drama-result-item"><span class="label">语言：</span><span class="value">${d.lang}</span></div></div><div class="drama-result-actions"><button class="drama-add-btn" onclick="addDrama(this)">+ 添加到投放</button></div></div>`;
+  const cardFor=d=>`<div class="drama-result-card" data-status="${d.status}" data-label1="${d.label1||''}"><div class="drama-result-info"><div class="drama-result-item"><span class="label">剧本名称：</span><span class="value">${d.playbookName}</span></div><div class="drama-result-item"><span class="label">剧本ID：</span><span class="value">${d.playbookId}</span></div><div class="drama-result-item"><span class="label">短剧名称：</span><span class="value">${d.name}</span></div><div class="drama-result-item"><span class="label">语言：</span><span class="value">${d.lang}</span></div><div class="drama-result-item"><span class="label">一级标签：</span><span class="value">${d.label1||'—'}</span></div></div><div class="drama-result-actions"><button class="drama-add-btn" onclick="addDrama(this)">+ 添加到投放</button></div></div>`;
   const eligible=dramas=>dramas.filter(d=>d.status!=='待上线');
   const empty='<div class="drama-placeholder">未找到相关短剧</div>';
   if(mode==='drama'){
@@ -2086,6 +2089,7 @@ function addDrama(btn){
   dramaTargetingMap.set(tagText,[]);
   dramaStatusMap.set(tagText,card.dataset.status||'已上线');
   dramaScheduleMap.set(tagText,'');
+  dramaLabelMap.set(tagText,card.dataset.label1||'');
   renderAllDramaRows();
   btn.textContent='已添加';btn.disabled=true;resetMaterialPreview();
 }
@@ -2097,9 +2101,10 @@ function renderDramaRow(dramaKey){
   const tags=pkgIds.map(id=>{const tp=mockTargetingPackages.find(t=>t.id===id);return tp?`<span class="drama-targeting-tag">${tp.name}<span class="remove-drama-targeting" data-key="${dramaKey.replace(/"/g,'&quot;')}" data-pkg="${id}">&times;</span></span>`:''}).join('');
   const none=pkgIds.length===0?'<span class="drama-targeting-none">未分配</span>':'';
   const expired=isScheduleExpired(dramaScheduleMap.get(dramaKey));
+  const label1=dramaLabelMap.get(dramaKey)||'';
   return `<div class="drama-targeting-row">
     <div class="drama-targeting-row-header">
-      <span class="drama-targeting-name">${dramaKey}</span>
+      <span style="display:flex;align-items:center;min-width:0"><span class="drama-targeting-name">${dramaKey}</span>${label1?`<span class="drama-level1-tag">${label1}</span>`:''}</span>
       <span class="drama-targeting-remove" data-key="${dramaKey.replace(/"/g,'&quot;')}">&times;</span>
     </div>
     <div class="drama-targeting-tags">
@@ -2125,6 +2130,7 @@ function clearAllDramas(){
   dramaTargetingMap.clear();
   dramaStatusMap.clear();
   dramaScheduleMap.clear();
+  dramaLabelMap.clear();
   renderAllDramaRows();
 }
 function clearAllTargeting(){
