@@ -56,7 +56,7 @@ PRD/需求 `.md` 文件采用紧凑格式：标题、正文、表格、列表之
 
 ### 其他 Mock 数据
 
-- `mockMaterialData` — 素材对象数组（name, bookId, bookName, drama, lang, cost, doroi, d0AdRoi, d0Iaa, compliance, oldCompliance, created, businessType, media）
+- `mockMaterialData` — 素材对象数组（name, bookId, bookName, drama, lang, cost, doroi, d0AdRoi, d0Iaa, compliance, oldCompliance, created, businessType, media）；素材名按新命名标准由 `initMaterialEndRecognition` 自动解析出 `end`、`materialId` 并追加端标签；素材分端函数 `deliveryEnd()`（广告目标×推广系列类型×选择应用×投放策略 → 端）、`materialFilterSource()`（素材数据源，NS 与 H5 共用 `NS+H5`）、`resolveDeliveryMaterial()` 用同 `materialId` 查投放端版本，否则看 `mockMaterialEndConfig` 白名单
 - `mockAccountPackages` / `mockTargetingPackages` — 账户包/定向包选项
 - `autoTasks` — 自动化任务数据（id, name, status, bidStrategy, dailyBudget, interval, optimization, target, channelNo 等）
 - `campaigns` — 广告系列数据，含 `scriptNo`、`scriptName`、`drama`、`linkName`、`template`、`failReason` 等（`scriptNo`/`scriptName` 仅在此数据中存在）
@@ -68,6 +68,7 @@ PRD/需求 `.md` 文件采用紧凑格式：标题、正文、表格、列表之
 
 素材创建时间 + 素材数据筛选（不限/自定义）。自定义模式下显示：
 - 业务类型 / 筛选媒体 — 按钮组切换
+- **素材数据源** (`#materialSourceBtns`) — 单选 NS+H5 / NT / HR / FD / XCX，默认投放端所属数据源，NS 与 H5 共用 NS+H5；选 XCX 时隐藏筛选媒体且指标仅 5 项
 - **素材投放时间** (`#statRangeBtns`) — 累计 / 1天 / 3天 / 7天 / 15天 / 30天 / 30~60天 / 60~90天
 - 筛选条件 — 指标下拉框（消耗 / DOROI / D0广告ROI / D0 IAA / 综合达标率 / 老达标率 / DO充值用户数）+ 运算符 + 阈值，支持添加多行
 - 排序指标 / 素材数量 / 单轮投放次数 / 累计投放次数
